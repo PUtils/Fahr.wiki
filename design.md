@@ -1,7 +1,7 @@
-<h1><img src="logo/fahr-mark.svg" alt="" height="32"> Fahr</h1>
+<h1><img src="https://raw.githubusercontent.com/wiki/PUtils/Fahr/logo/fahr-mark.svg" alt="" height="32"> Fahr</h1>
 
 **Status: designed, 2026-12-03. [The compiler](https://github.com/PUtils/Fahr/blob/main/frc/README.md) compiles Fahr's core, and not yet the rest.** This page is what is decided about Fahr: its syntax, what it means, its library and its tools. The shape of a
-program is in [the grammar](grammar.md), and [the core's meaning](https://github.com/PUtils/Fahr/tree/main/hol) is being defined in HOL4. A few questions are [still open](#what-is-still-open).
+program is in [the grammar](grammar), and [the core's meaning](https://github.com/PUtils/Fahr/tree/main/hol) is being defined in HOL4. A few questions are [still open](#what-is-still-open).
 
 Links to nanoFahr go to its `main` branch. Links to microFahr's proof work go to its `pr1nted/prover-in-mfc` branch, where it is.
 
@@ -707,7 +707,7 @@ the tag to find which words of an argument are pointers.
 **Decided 2026-11-22.** A project can have a `fahr.config` at its root: instructions for the compiler, written in statements in
 Fahr's style.
 
-- **It is optional.** Without it, every option has its default. The defaults, and why, are in [default.md](default.md).
+- **It is optional.** Without it, every option has its default. The defaults, and why, are in [default.md](Defaults).
 - **It lists only what differs** from the defaults.
 - **Each option is stated once.** A second statement of an option is an error.
 - **Comments work** as in Fahr.
@@ -989,7 +989,7 @@ for (panic i64 x in xs) { ... }
 
 **Maps use keyed SipHash-1-3.** By default the seed comes from the `entropy` host call at start, so a build is bit for bit
 reproducible and the seed still differs from run to run. `fahr.config` can state one instead. The default is in
-[default.md](default.md). This replaces an earlier default of a seed made up per build, which made two builds of the same source
+[default.md](Defaults). This replaces an earlier default of a seed made up per build, which made two builds of the same source
 differ.
 
 **`hash(x, method)` is unkeyed,** so its value can be stored.
@@ -2251,7 +2251,7 @@ The language was decided from 2026-11-22 to 2026-12-13. These are left, and none
 
 1. **Fahr extends microFahr.** Decided 2026-11-22.
 2. **Design the language.** Decided by 2026-12-03, but for [what is still open](#what-is-still-open).
-3. **Write down the grammar.** Done, for the whole language: [the grammar](grammar.md), checked against its examples and against Life, the fire,
+3. **Write down the grammar.** Done, for the whole language: [the grammar](grammar), checked against its examples and against Life, the fire,
    `sum_to` and `count_low` written in Fahr.
 4. **Define that core in HOL4,** begun in [hol](https://github.com/PUtils/Fahr/tree/main/hol) with integers and their modes, expressions, statements, calls, structs, globals and host calls. It starts
    from `slice`, with an interpreter for tests, and the reference pages as statements about

@@ -1,13 +1,13 @@
-<h1><img src="logo/fahr-mark.svg" alt="" height="32"> Fahr's grammar</h1>
+<h1><img src="https://raw.githubusercontent.com/wiki/PUtils/Fahr/logo/fahr-mark.svg" alt="" height="32"> Fahr's grammar</h1>
 
-**Status: 2026-12-03.** The shape of a program, of an `.ifahr` file and of `fahr.config`. What a program means is for [the design](design.md), and for
+**Status: 2026-12-03.** The shape of a program, of an `.ifahr` file and of `fahr.config`. What a program means is for [the design](design), and for
 [the definition in HOL4](https://github.com/PUtils/Fahr/blob/main/hol/README.md), which covers the core so far. `python3 tests/check_grammar.py` reads the rules from this page and checks that
 each example here and each program in [examples](https://github.com/PUtils/Fahr/tree/main/examples) has exactly one reading, and that each example marked as refused has none.
 
 A rule says only how something is written. Which types fit, whether a name exists and whether a loop ends are for the compiler.
 
 **Not in it:** the text inside `lang` and `parse` blocks, which each have a form of their own, and a struct's literal, which is
-[still open](design.md#what-is-still-open).
+[still open](design#what-is-still-open).
 
 ## Reading the rules
 
@@ -54,7 +54,7 @@ json many nano nondet ordered pattern recv repeat send slow spec theorem wait wr
 **Labels** are replaced before the grammar applies, as in microFahr: after `@WIDTH (320)`, at the start of a line, every later `WIDTH`
 is `(320)`. A label from another module is brought in as `@WIDTH`, and used as `WIDTH` or `geometry.WIDTH`.
 
-**`cbit`,** where [the config](design.md#the-project-config) turns it on, swaps `&` with `&&` and `|` with `||` in the rules below.
+**`cbit`,** where [the config](design#the-project-config) turns it on, swaps `&` with `&&` and `|` with `||` in the rules below.
 
 ## A program
 
@@ -95,7 +95,7 @@ type-param = TYPENAME [ ":" TYPENAME { "+" TYPENAME } ] ;
 ```
 
 **The words in front of a function** come in any order. Each is written at most once, with exactly one of `gc` and `ngc`.
-`fahr.config` can [restrict the order](design.md#the-words-in-front-of-a-function). `unbound` is only for a recursive function. `self` is only in an `impl` and a
+`fahr.config` can [restrict the order](design#the-words-in-front-of-a-function). `unbound` is only for a recursive function. `self` is only in an `impl` and a
 `trait`. An `async` function that can throw says `wait` or `err` in front of `async`.
 
 ```fahr
@@ -230,7 +230,7 @@ cast-type = [ mode ] INTTYPE | [ mode ] FLOATTYPE | BIGTYPE | TYPENAME
 An integer type has its mode, unless it is a range. Of the float types, only `f8p` can have one. A range's ends are only numbers or in parentheses, so that `i8 in 0..100[64]` is a range and
 then an array's length. An array's length is left out, `[]`, only in a `read` or `edit` parameter and behind a pointer.
 
-A [pointer](design.md#memory) is `T *` or `ptr<T>`, and `T ptr` is `T *` in words. An address is `&p`, `adr p`, or `pointer_to(p)`, which is an
+A [pointer](design#memory) is `T *` or `ptr<T>`, and `T ptr` is `T *` in words. An address is `&p`, `adr p`, or `pointer_to(p)`, which is an
 ordinary call. An `arena` is declared like any variable, given to `alloc` after the count, and emptied with `level.reset()`.
 
 ```fahr
@@ -605,7 +605,7 @@ fallback = "{" [ cast-type | "str" | "bool" ] expr "}"
 - **`as` binds tighter than arithmetic:** `a as clamp u16 + b` casts only `a`.
 - **`ret` as a value** is the function's result, and only in `ensures`.
 - **`f<T>(x)` is never a comparison,** since `T` is a type's name and cannot be compared.
-- **`forall` and `exists`** reach as far right as they can, and are only in [contracts](design.md#loops-and-contracts). After an operator they are in
+- **`forall` and `exists`** reach as far right as they can, and are only in [contracts](design#loops-and-contracts). After an operator they are in
   parentheses. `old(x)` is written as a call.
 - **A closure's body** reaches as far right as it can, and so does the value after `with`. `spawn` takes a closure with a block.
 - **A fallback that is an error** is text or a name, `find(id){err "none"}`, since `{err -1}` would be a subtraction.
@@ -801,7 +801,7 @@ host void print(read panic u8[] text) = 1;
 
 ## `fahr.config`
 
-Statements in any order, and [each option once](design.md#the-project-config). Files are named in quotes, relative to the config. In `order`, `gc` stands for `gc` or
+Statements in any order, and [each option once](design#the-project-config). Files are named in quotes, relative to the config. In `order`, `gc` stands for `gc` or
 `ngc`.
 
 ```ebnf
@@ -885,7 +885,7 @@ memory ngc all;
 
 ## Settled by writing this down
 
-**Decided 2026-12-02.** A grammar has to answer these, and [the design](design.md) had not.
+**Decided 2026-12-02.** A grammar has to answer these, and [the design](design) had not.
 
 | Question | Decided | Why |
 |---|---|---|

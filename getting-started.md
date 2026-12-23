@@ -1,4 +1,4 @@
-<h1><img src="logo/fahr-mark.svg" alt="" height="32"> Getting started with Fahr</h1>
+<h1><img src="https://raw.githubusercontent.com/wiki/PUtils/Fahr/logo/fahr-mark.svg" alt="" height="32"> Getting started with Fahr</h1>
 
 This is an early release. The toolchain is involved — building the compiler needs CompCert — so the steps below are worth following in order. By the end you will have built the compiler and run a Fahr program.
 
@@ -70,7 +70,7 @@ Programs run sandboxed. File access is confined to the directory named by the `M
 
 ## Next steps
 
-- [The reference](reference/README.md): a page for every keyword, type, operator and host call.
-- [The design](design.md): what is decided, and what is still open.
+- [The reference](Reference): a page for every keyword, type, operator and host call.
+- [The design](design): what is decided, and what is still open.
 - `frc explain F0042` — what an error code means, with an example and what to do about it.
 - `frc --version` — the versions of frc, nanoFahr and microFahr, and which backends are built.

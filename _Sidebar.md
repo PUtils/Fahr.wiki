@@ -1,24 +1,24 @@
-<img src="logo/fahr-mark.svg" alt="Fahr" height="24">
+<img src="https://raw.githubusercontent.com/wiki/PUtils/Fahr/logo/fahr-mark.svg" alt="Fahr" height="24">
 
-**[Home](Home.md)**
+**[Home](Home)**
 
-- [Getting started](getting-started.md)
-- [The design](design.md)
-- [The grammar](grammar.md)
-- [Defaults](default.md)
+- [Getting started](getting-started)
+- [The design](design)
+- [The grammar](grammar)
+- [Defaults](Defaults)
 
-**[Reference](reference/README.md)**
+**[Reference](Reference)**
 
-- [Types](reference/README.md#types)
-- [Overflow modes](reference/README.md#overflow-modes)
-- [Keywords and statements](reference/README.md#keywords-and-statements)
-- [Operators](reference/README.md#operators)
-- [Built in](reference/README.md#built-in)
-- [Memory](reference/README.md#memory)
-- [Proofs](reference/README.md#proofs)
-- [Project config](reference/README.md#project-config)
-- [Modules](reference/README.md#modules)
-- [Threads](reference/README.md#threads)
-- [FahrGPU](reference/README.md#fahrgpu)
-- [Concepts](reference/README.md#concepts)
-- [Host calls](reference/README.md#host-calls)
+- [Types](Reference#types)
+- [Overflow modes](Reference#overflow-modes)
+- [Keywords and statements](Reference#keywords-and-statements)
+- [Operators](Reference#operators)
+- [Built in](Reference#built-in)
+- [Memory](Reference#memory)
+- [Proofs](Reference#proofs)
+- [Project config](Reference#project-config)
+- [Modules](Reference#modules)
+- [Threads](Reference#threads)
+- [FahrGPU](Reference#fahrgpu)
+- [Concepts](Reference#concepts)
+- [Host calls](Reference#host-calls)
