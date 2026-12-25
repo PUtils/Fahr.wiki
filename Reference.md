@@ -5,8 +5,8 @@ see [the design](design). How everything is written is in [the grammar](grammar)
 
 | Status | Meaning | Entries |
 |---|---|---|
-| **Written** | The page is here, and `tests/check_reference.py` checks its examples | 155 |
-| **Pending** | Decided; its page is not yet written | 87 |
+| **Written** | The page is here, and `tests/check_reference.py` checks its examples | 156 |
+| **Pending** | Decided; its page is not yet written | 86 |
 | | Total | 242 |
 
 **How the pages will be written.** One page per keyword, type, operator and host call, in the style of cppreference: a synopsis, a
@@ -195,7 +195,7 @@ A new page is written once its feature is designed.
 | [`sortStable`, `sortedStable`](sort-stable) | Written | The stable version, or a compile error that says why. [sort](design#sort) |
 | [`sortBy`, `sortedBy`](sort-by) | Written | By a field or a comparison function. [sort](design#sort) |
 | [`sortDesc`](sort-desc) | Written | Descending. [sort](design#sort) |
-| Sort methods | Pending | `bubble`, `quick`, `merge`, `select`, `insert`, `bucket`, `radix`, `count`, with the keys each takes. Needs its page: [sort](design#sort) |
+| [Sort methods](sort-methods) | Written | `bubble`, `quick`, `merge`, `select`, `insert`, `bucket`, `radix`, `count`, with the keys each takes. [sort](design#sort) |
 | [`alloc`](alloc) | Written | In a `gc` function it gives collected memory. It can take an arena: [memory](design#memory) |
 | [`free`](free) | Written | Only in `ngc` code. [Memory](design#memory) |
 | [`main` and `entry`](main) | Written | The program starts at `main` in `main.fahr`, or where `entry("file", name);` in `fahr.config` says. It needs `gc` or `ngc`; the parameters are the arguments, by name or position; the return type picks the exit code, 0 to 255, and a possibly-`Undefined` result is refused: [the entry point](design#the-entry-point) |
