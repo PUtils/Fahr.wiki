@@ -43,9 +43,9 @@ ends, `// ...` to the line's end and `/* ... */` separate tokens and mean nothin
 
 **`>>` in types.** Where a type's arguments end, `>>` closes two of them, so `chan<Pair<A, B>>` needs no space.
 
-**Keywords:** `adr alloc and any arena as assert assertive async await bool break case catch clamp continue decreases default edit else ensures enum
+**Keywords:** `adr alloc and any arena as assert assertive async await bool break case catch clamp continue crypt decreases default edit else ensures enum
 exists fallthrough false fn for forall free gc global goto host if iff impl implies import in invariant is lang lazy match modulo ngc not or over
-panic parse protocol ptr read recursive requires ret return self skip spawn str strict struct switch throw throws trait true try unbound Undefined
+panic parse protocol ptr read recursive requires ret return secret self skip spawn str strict struct switch throw throws trait true try unbound Undefined
 void wassertive while with`, and the number types. `free` is called like a function, and cannot be another name. `const` is not a keyword.
 
 **Words in one place.** These have a meaning only where a rule names them, and are ordinary names elsewhere: `bits by csv err example fahrgpu have hot index
@@ -210,7 +210,7 @@ global {
 ## Types
 
 ```ebnf
-type = base-type { "[" [ expr ] "]" } { "*" | "ptr" | "fn" "(" [ type { "," type } ] ")" } ;
+type = [ ( "strict" | "lazy" ) "secret" ] base-type { "[" [ expr | ".." expr ] "]" } { "*" | "ptr" | "fn" "(" [ type { "," type } ] ")" } ;
 base-type = mode INTTYPE
           | [ mode ] INTTYPE "in" bound ".." bound
           | [ mode ] FLOATTYPE | BIGTYPE
@@ -229,6 +229,11 @@ cast-type = [ mode ] INTTYPE | [ mode ] FLOATTYPE | BIGTYPE | TYPENAME
 
 An integer type has its mode, unless it is a range. Of the float types, only `f8p` can have one. A range's ends are only numbers or in parentheses, so that `i8 in 0..100[64]` is a range and
 then an array's length. An array's length is left out, `[]`, only in a `read` or `edit` parameter and behind a pointer.
+
+A [secret](design#encrypted-regions-crypt-and-secret) type is `strict secret` or `lazy secret`, with the word before `secret`; a bare `secret` is a compile error, as a type
+without an overflow mode is. Which of the two decides what the type keeps secret: a strict secret hides the whole value, its shape included, and a lazy one
+hides only the elements and fields. For a number or a `bool` the two are the same. A strict secret whose length is not in the type gives the length a public
+maximum, `[..N]`, and the storage is padded to it.
 
 A [pointer](design#memory) is `T *` or `ptr<T>`, and `T ptr` is `T *` in words. An address is `&p`, `adr p`, or `pointer_to(p)`, which is an
 ordinary call. An `arena` is declared like any variable, given to `alloc` after the count, and emptied with `level.reset()`.
@@ -308,6 +313,7 @@ statement = block
           | try
           | parse
           | nano
+          | crypt
           | pattern
           | "break" [ NAME | "switch" ] ";"
           | "continue" [ NAME ] ";"
@@ -335,6 +341,8 @@ return-word = "ret" | "return" ;
 
 try = "try" block catch { catch } ;
 catch = "catch" "(" ( type NAME | "Undefined" ) ")" block ;
+
+crypt = "crypt" NAME block ;
 
 declaration = type NAME [ "=" expr [ handler ] ] ;
 simple = target "=" expr [ handler ]
@@ -378,6 +386,20 @@ ngc void statements(edit clamp i16[8] xs, panic i64 n) {
 ngc panic i64 sign(panic i64 n) {
     unbound ret if (n is Undefined) 0;
     ret if (n > 0) 1 else if (n < 0) -1 else 0;
+}
+```
+
+A `crypt` block names a region whose secret data runs encrypted, and `strict secret` or `lazy secret` marks a type whose values are secret
+(see [the design](design) and nanoFahr's homomorphic-execution design):
+
+```fahr
+ngc panic i64 protect(strict secret panic u64 key, panic u64 in 0..16 idx) {
+    strict secret panic u64 acc = 0;
+    crypt guard {
+        strict secret panic u64 t = key;
+        acc = t;
+    }
+    ret 0;
 }
 ```
 
@@ -732,7 +754,7 @@ protocol Job {
 }
 
 ngc panic i64 worker(chan<Job> jobs) {
-    panic i64 n = jobs.recv() else { ret 1; };
+    panic i64 n = jobs.recv();
     jobs.send(n * 2);
     ret 0;
 }

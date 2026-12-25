@@ -356,6 +356,32 @@ This is noted, not a reason to change it, and the swap option is the answer for 
 
 Only `fahr.config` says whether a file uses `cbit`. The file itself does not.
 
+### Three-valued bits: `tbool`
+
+**Decided 2026-12-25.** A `tbool` position is true, false or unknown. Many positions are shown as `10-01`, with `-` for an unknown
+one. It is a type of its own, for any program, and has nothing to do with [`secret`](#encrypted-regions-crypt-and-secret).
+
+- **Two planes.** One plane holds each position's value, and the other whether it is known, packed as tightly as they go.
+- **A library type, not new instructions.** frc lowers each operation to the word operations nanoFahr already has, a few per 64
+  positions, and to the SIMD module's bit operations for bulk work. The machine and its proofs gain nothing; each operation is
+  proved to give its three-valued table.
+- **Kleene's logic** (decided 2026-12-25). Not unknown is unknown. False and anything is false, and true and unknown is unknown. True or
+  anything is true, and false or unknown is unknown. Xor with unknown is unknown. `a ==> b` is `not a or b`, so unknown implies
+  unknown is unknown.
+- **The strict cast** gives an ordinary binary value, and is allowed only once no position is unknown.
+- **The random cast** gives every unknown position a random value, each one uniform, through the `entropy` host call. Being a host
+  call, it leaves the machine deterministic.
+
+**Open:**
+
+| Question | Options |
+|---|---|
+| **The two planes** | A value plane and a known plane; or a known-zero plane and a known-one plane, which has no bit whose value does not matter |
+| **The bit that does not matter** | With a value plane, the value at an unknown position is kept 0 by every operation, or masked by every reader |
+| **The type and its literals** | `tbool` with arrays, as `tbool[8]`, or a sized type. A literal with a prefix, as `0t10-01`, or a string-like one |
+| **The strict cast** | `x as u8`, refused unless every position is proved known, or `known(x)` giving an `option`, or both |
+| **A fill from a seed** | A pure `fill(x, seed)` beside the random cast, for tests that give the same result every run |
+
 ### Implication and equivalence
 
 **Decided 2026-11-23.** Each has two spellings, both valid: the words `implies` and `iff`, and the long arrows `==>` and `<==>`.
@@ -1213,6 +1239,89 @@ nondet async void serve(...) {
 - **Each thread runs its own futures,** from a queue, whenever it awaits. There are no hidden threads.
 - **A future that is never awaited is a compile error.**
 - **`await all` where several throw** gives the first in the order written, so it is the same every time.
+
+### Encrypted regions: `crypt` and `secret`
+
+**Decided 2026-12-23 to 2026-12-25.** A `crypt` block names a region of code that runs on encrypted data, and `secret` marks a
+type whose values are secret. It is the counterpart of nanoFahr's `reverse{}`: the code stays public, and the data is encrypted. The
+design of the encryption itself is nanoFahr's
+[homomorphic.md](https://github.com/PUtils/nanoFahr/blob/main/docs/design/homomorphic.md).
+
+```
+ngc modulo u64 mix(strict secret modulo u64 key, strict secret bool fast, modulo u64 x) {
+    modulo u64 out = 0;
+    crypt licence {
+        strict secret modulo u64 a = key ^ x;
+        strict secret modulo u64 b = key + x;
+        reveal out = if (fast) a else b;
+    }
+    ret out;
+}
+```
+
+- **Secret constants in public code first.** Numbers, tables and state are encrypted, and the instructions are not. A program
+  that keeps its instructions secret as well is a later, more costly step.
+- **`secret` is part of the type,** as `strict secret modulo u64`. It is written, never inferred.
+- **A region has a name,** `crypt licence { ... }`, which its certificate and tools use.
+- **No host call inside a region.** A host call would show the machine what the region is doing.
+- **A secret value never becomes public by itself.** A secret value given to a public variable, a public parameter or a public
+  return is a compile error.
+
+**What is revealed is written** (decided 2026-12-25). `reveal x = e;` is the only way a secret value becomes public. It is allowed
+only inside a `crypt` block. `x` is a public variable declared before the region, and `e` has `x`'s type with `strict secret` or `lazy secret`
+taken off.
+
+- **The value goes through one hardened decrypter,** the one `reverse{}` protects, and through no other path.
+- **`x` is written when the region ends,** so inside the region it still has the value it had before.
+- **Each `reveal` is listed** in the trust report, with the region's name, so every value that leaves encryption can be found in
+  the source.
+
+**Control flow on secret values** (decided 2026-12-25). The machine sees every branch, every address and every step, so code that
+depends on a secret runs obliviously: every path is taken, and the result is chosen without a branch.
+
+| Written as | Runs as |
+|---|---|
+| `if (s) a else b`, with `s` a secret `bool` | Both `a` and `b` are worked out, and an encrypted select keeps one |
+| A loop whose condition is secret, with a public bound (`decreases`, or a C-style `for`) | The loop runs to its bound every time, and a secret "done" flag freezes its results once the condition fails |
+| `a[s]`, a read with `s` a secret number of a range type | Every slot `s` can reach is read, and the value at `s` is kept. The cost is the length of the range |
+
+- **A write at a secret index** is a compile error.
+- **The cost is the sum of all paths,** never the one taken, so a branch costs both sides and a loop costs its bound.
+- **Conditional values come first.** Loops and indexes need the certificate to cover comparisons between secret values (`<`,
+  `==`), which it does not yet. Until it does, a loop or an index on a secret value is a compile error, and `if (s) a else b` is the
+  whole of control flow on secrets.
+
+**Overflow modes on secret values** (decided 2026-12-25). Secret arithmetic wraps: a secret type's mode is `modulo` or `wassertive`. An
+unsigned secret type can also be `panic`, as its arithmetic is proved not to wrap, so nothing happens at run time that could
+depend on the value.
+
+- **Signed `panic` on a secret type is a compile error.** Overflow there gives `Undefined`, a value the program would test.
+
+- **`assertive` on a secret type is a compile error.** Whether the program stops would depend on the value, and the exit code would
+  show it.
+
+**Strict and lazy secrets** (decided 2026-12-25). Every secret type says which of the two it is, with a word before
+`secret`: `strict secret modulo u8[16]` or `lazy secret modulo u8[16]`. Neither is a default, so `secret` alone is a compile error, as a
+type without an overflow mode is:
+
+| | Strict | Lazy |
+|---|---|---|
+| **What is secret** | The whole value, its shape included: a length, which case of a sum type it holds, whether an `option` is `some` | The elements and the fields. The shape is public |
+| **A number or `bool`** | The value, which has no shape, so the two are the same | The value |
+| **A fixed array, `u8[16]`** | Every element. The length is in the type, so it is public either way | Every element |
+| **A length that is not in the type** | Secret, under a public maximum written in the type, as `strict secret modulo u8[..64]`. The storage is padded to the maximum, and a loop over it runs to the maximum | Public. A loop over it costs its real length |
+| **A sum type or an `option`** | Which case it holds is secret, so code that depends on it runs every case and keeps one | Which case it holds is public, and only what it carries is secret |
+
+A range on a secret number is public in both, since the certificate and the cost of a secret index are worked out from it.
+
+**Open:**
+
+| Question | Options |
+|---|---|
+| **Where a secret value can be held** | Anywhere, with arithmetic on it only inside a `crypt` block, or only in parameters and inside regions |
+| **How a secret constant is written** | A literal, encrypted when the program is built, a value from the build's inputs, or both |
+| **Calls inside a region** | None, calls to Fahr functions inlined into the region, or calls to functions marked for regions |
+| **The region's name** | Unique in the program, with no region inside another, or unique in the file, with nesting merged |
 
 ### Modules and host calls
 
@@ -2246,6 +2355,8 @@ The language was decided from 2026-11-22 to 2026-12-13. These are left, and none
 | **How a parse block is defined in HOL4** | [Parse blocks](#parse-blocks) |
 | **Where a registry is** | [Packages](#packages) |
 | **How often a pointer is proved live** in a tight loop: to be measured | [Memory](#memory) |
+| **Where a secret value can be held, and the rest of the open rows for encrypted regions** | [Encrypted regions](#encrypted-regions-crypt-and-secret) |
+| **The planes and the literals of `tbool`** | [Three-valued bits](#three-valued-bits-tbool) |
 
 ## Order
 
